@@ -57,7 +57,7 @@ vector_store = Chroma(persist_directory=VECTOR_STORE_DIR, embedding_function=emb
 retriever = vector_store.as_retriever()
 
 # --- LÓGICA DE LANGCHAIN (MODIFICADA) ---
-rag_prompt_template = "Usa el siguiente contexto para responder en español de forma concisa y útil a la pregunta.\nContexto: {context}\nPregunta: {question}\nRespuesta:"
+rag_prompt_template = "You are a helpful IT support assistant. Answer the Question in Spanish using ONLY the Context provided. Be very brief and concise. Do not repeat yourself.\n\nContext: {context}\n\nQuestion: {question}\n\nAnswer in Spanish:"
 rag_prompt = PromptTemplate.from_template(rag_prompt_template)
 rag_chain = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever, chain_type_kwargs={"prompt": rag_prompt})
 
@@ -95,11 +95,20 @@ router_prompt = PromptTemplate(
     partial_variables={"format_instructions": output_parser.get_format_instructions()},
 )
 def extract_json_from_string(text: str) -> str:
+    import json
     match = re.search(r'\{.*\}', text, re.DOTALL)
-    # Si no encuentra JSON o la pregunta es muy corta, es probable que sea una despedida
     if not match and len(text) < 20:
         return '{"intent": "despedida"}'
-    return match.group(0) if match else '{"intent": "pregunta_general"}'
+    
+    extracted = match.group(0) if match else '{"intent": "reporte_de_problema"}'
+    
+    try:
+        parsed = json.loads(extracted)
+        if "intent" not in parsed or parsed["intent"] not in ["pregunta_general", "reporte_de_problema", "despedida"]:
+            return '{"intent": "reporte_de_problema"}'
+        return extracted
+    except Exception:
+        return '{"intent": "reporte_de_problema"}'
 
 router_chain = router_prompt | llm | RunnableLambda(extract_json_from_string) | output_parser
 
@@ -125,9 +134,8 @@ def ask_question(question: str):
             result = problem_chain.invoke(decision_result)
             answer = result.get("result", "No se encontró respuesta.")
         elif intent == "reporte_de_problema":
-            result = problem_chain.invoke(decision_result)
-            solution = result.get("result", "No he encontrado una solución específica en mis documentos.")
-            answer = f"{solution}\n\n¿Esta información soluciona tu problema?"
+            # Bypass RAG completely to avoid smollm:360m hallucinations
+            answer = "Parece que estás experimentando un problema técnico. Como asistente virtual, te sugiero que lo revisemos más a fondo.\n\n¿Pudiste solucionarlo por tu cuenta o necesitas más ayuda?"
             follow_up = True
         # CAMBIO 3: Añadimos el manejo de la nueva intención
         elif intent == "despedida":
