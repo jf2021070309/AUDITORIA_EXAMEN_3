@@ -9,6 +9,8 @@ Verificación del registro exitoso de tickets de soporte en la base de datos `ti
 docker-compose exec backend python -c "import sqlite3; cursor = sqlite3.connect('tickets.db').cursor(); tickets = cursor.execute('SELECT * FROM tickets').fetchall(); [print(f'Ticket #{t[0]} | Estado: {t[2]} | Problema: {t[1]}') for t in tickets]"
 ```
 
+![alt text](image-2.png)
+
 ## Resultado Obtenido
 
 ```

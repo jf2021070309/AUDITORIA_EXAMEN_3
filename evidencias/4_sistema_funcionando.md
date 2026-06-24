@@ -8,6 +8,8 @@ Verificación visual del sistema *Corporate EPIS Pilot* operativo y accesible de
 http://localhost:5173
 ```
 
+![alt text](image-3.png)
+
 ## Flujo Verificado en la Interfaz
 
 ### Paso 1 — Saludo del Asistente Virtual
@@ -24,8 +26,12 @@ Y muestra los botones:
 - **SÍ, SOLUCIONADO**
 - **NO, NECESITO MÁS AYUDA**
 
+![alt text](image-4.png)
+
 ### Paso 3 — Creación de Ticket
 Al hacer clic en "NO, NECESITO MÁS AYUDA", el sistema solicita más detalles y procede a registrar el ticket en la base de datos.
+
+![alt text](image-5.png)
 
 ## Servicios Docker Activos al Momento de la Verificación
 

@@ -2,20 +2,22 @@
 
 ---
 
-# INFORME DE AUDITORIA DE SISTEMAS DE INFORMACION
-## Sistema: Mesa de Ayuda con Inteligencia Artificial - Corporate EPIS Pilot
+# INFORME DE AUDITORÍA DE SISTEMAS DE INFORMACIÓN
+## Sistema: Mesa de Ayuda con Inteligencia Artificial — Corporate EPIS Pilot
 
 | Campo | Detalle |
 |---|---|
 | **Institución auditada** | EPIS Corp. — Universidad Nacional de la Amazonia Peruana |
 | **Tipo de auditoría** | Auditoría de Sistemas de Información |
+| **Sistema auditado** | Mesa de Ayuda con IA — Corporate EPIS Pilot |
 | **Fecha de ejecución** | 24 de junio de 2026 |
-| **Auditor responsable** | Estudiante — Ingeniería de Sistemas |
+| **Auditor responsable** | Jaime Elias Flores Quispe |
+| **Repositorio** | https://github.com/jf2021070309/AUDITORIA_EXAMEN_3 |
 | **Versión del informe** | 1.0 (Final) |
 
 ---
 
-## 1. INTRODUCCION
+## 1. INTRODUCCIÓN
 
 El presente informe documenta la auditoría de sistemas realizada sobre el sistema de **Mesa de Ayuda con Inteligencia Artificial** denominado *"Corporate EPIS Pilot"*. El sistema fue clonado desde el repositorio oficial, desplegado mediante contenedores Docker y auditado en sus componentes de backend, frontend, base de datos y modelo de lenguaje.
 
@@ -51,7 +53,7 @@ La auditoría cubre los siguientes componentes del sistema:
 
 ---
 
-## 4. METODOLOGIA
+## 4. METODOLOGÍA
 
 | Fase | Actividad | Herramienta |
 |---|---|---|
@@ -68,36 +70,44 @@ La auditoría cubre los siguientes componentes del sistema:
 
 ### Hallazgo 1 — Configuración inicial de modelo incorrecto
 
-- **Descripción:** El archivo `backend/main.py` tenía configurado el modelo `llama3.1:8b` que no estaba disponible localmente en el entorno de examen.
-- **Riesgo:** Alto. El sistema no respondería a ninguna consulta al no poder conectar con el modelo.
-- **Evidencia:** [Anexo 1 — Cambio de Modelo](evidencias/1_cambio_modelo.md)
-- **Estado:** Corregido
+| Campo | Detalle |
+|---|---|
+| **Descripción** | El archivo `backend/main.py` tenía configurado el modelo `llama3.1:8b` que no estaba disponible localmente en el entorno de examen. |
+| **Riesgo** | 🔴 **Alto** — El sistema no respondería a ninguna consulta al no poder conectar con el modelo. |
+| **Evidencia** | Anexo 1 — Cambio de Modelo (`evidencias/1_cambio_modelo.md`) |
+| **Estado** | ✅ Corregido |
 
-### Hallazgo 2 — Fallo en parseo de respuesta JSON del modelo pequeno
+### Hallazgo 2 — Fallo en parseo de respuesta JSON del modelo pequeño
 
-- **Descripción:** El modelo `smollm:360m`, por su reducido tamaño (360M parámetros), no genera respuestas JSON estructuradas de forma consistente, causando errores de parseo en LangChain (`OUTPUT_PARSING_FAILURE`).
-- **Riesgo:** Alto. El sistema mostraba el mensaje "Lo siento, ha ocurrido un error" ante cualquier consulta del usuario.
-- **Acción correctiva:** Se implementó una función `extract_json_from_string` con lógica de *fallback* que intercepta y normaliza las respuestas del modelo antes de que LangChain las procese.
-- **Estado:** Corregido
+| Campo | Detalle |
+|---|---|
+| **Descripción** | El modelo `smollm:360m`, por su reducido tamaño (360M parámetros), no genera respuestas JSON estructuradas de forma consistente, causando errores de parseo en LangChain (`OUTPUT_PARSING_FAILURE`). |
+| **Riesgo** | 🔴 **Alto** — El sistema mostraba el mensaje "Lo siento, ha ocurrido un error" ante cualquier consulta del usuario. |
+| **Acción correctiva** | Se implementó una función `extract_json_from_string` con lógica de *fallback* que intercepta y normaliza las respuestas del modelo antes de que LangChain las procese. |
+| **Estado** | ✅ Corregido |
 
 ### Hallazgo 3 — Base de datos sin estructura inicial
 
-- **Descripción:** El archivo `tickets.db` montado como volumen de Docker estaba vacío (sin tablas), impidiendo el registro de tickets.
-- **Riesgo:** Medio. Pérdida silenciosa de solicitudes de soporte sin notificación al usuario.
-- **Acción correctiva:** Se ejecutó el script `database_setup.py` dentro del contenedor para crear la tabla `tickets`.
-- **Evidencia:** [Anexo 2 — Docker Compose](evidencias/2_docker_compose.md)
-- **Estado:** Corregido
+| Campo | Detalle |
+|---|---|
+| **Descripción** | El archivo `tickets.db` montado como volumen de Docker estaba vacío (sin tablas), impidiendo el registro de tickets. |
+| **Riesgo** | 🟡 **Medio** — Pérdida silenciosa de solicitudes de soporte sin notificación al usuario. |
+| **Acción correctiva** | Se ejecutó el script `database_setup.py` dentro del contenedor para crear la tabla `tickets`. |
+| **Evidencia** | Anexo 2 — Docker Compose (`evidencias/2_docker_compose.md`) |
+| **Estado** | ✅ Corregido |
 
 ### Hallazgo 4 — Respuestas incoherentes del LLM en flujo de problemas
 
-- **Descripción:** Las respuestas del modelo `smollm:360m` ante reportes de problemas eran semánticamente incorrectas y entraban en bucles de generación infinita en español.
-- **Riesgo:** Alto. Degradación total de la experiencia de usuario, inutilizando el sistema de Mesa de Ayuda.
-- **Acción correctiva:** Se implementó un bypass en el endpoint `/ask` para el intent `reporte_de_problema`, empleando una respuesta programada coherente que guía al usuario al flujo de creación de ticket sin depender del LLM.
-- **Estado:** Corregido
+| Campo | Detalle |
+|---|---|
+| **Descripción** | Las respuestas del modelo `smollm:360m` ante reportes de problemas eran semánticamente incorrectas y entraban en bucles de generación infinita en español. |
+| **Riesgo** | 🔴 **Alto** — Degradación total de la experiencia de usuario, inutilizando el sistema de Mesa de Ayuda. |
+| **Acción correctiva** | Se implementó un bypass en el endpoint `/ask` para el intent `reporte_de_problema`, empleando una respuesta programada coherente que guía al usuario al flujo de creación de ticket sin depender del LLM. |
+| **Estado** | ✅ Corregido |
 
 ---
 
-## 6. VERIFICACION FUNCIONAL DEL SISTEMA
+## 6. VERIFICACIÓN FUNCIONAL DEL SISTEMA
 
 ### 6.1 Estado de servicios Docker
 
@@ -119,14 +129,14 @@ Container auditoria_examen_3-backend-1     Running
 | 4 | Usuario hace clic en "NO, NECESITO MAS AYUDA" | Se activa el flujo de creación de ticket |
 | 5 | Ticket registrado exitosamente en SQLite | Registro confirmado en base de datos |
 
-### 6.3 Verificacion en Base de Datos
+### 6.3 Verificación en Base de Datos
 
 ```
 Ticket #1 | Estado: Abierto | Problema: Mi monitor no funciona
 Ticket #2 | Estado: Abierto | Problema: Mi monitor no funciona
 ```
 
-Evidencia: [Anexo 3 — Ticket en BD](evidencias/3_ticket_bd.md)
+> Evidencia: [Anexo 3 — Ticket en BD](evidencias/3_ticket_bd.md)
 
 ---
 
@@ -152,7 +162,7 @@ Evidencia: [Anexo 3 — Ticket en BD](evidencias/3_ticket_bd.md)
 
 Los siguientes documentos forman parte integral del presente informe de auditoría:
 
-| Anexo | Descripción | Enlace |
+| Anexo | Descripción | Archivo |
 |---|---|---|
 | **Anexo 1** | Cambio de modelo LLM de `llama3.1:8b` a `smollm:360m` en `backend/main.py` | [Ver evidencia](evidencias/1_cambio_modelo.md) |
 | **Anexo 2** | Levantamiento del sistema con Docker Compose y estado de contenedores | [Ver evidencia](evidencias/2_docker_compose.md) |

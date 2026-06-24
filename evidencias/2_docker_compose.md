@@ -7,6 +7,8 @@ Los servicios han sido inicializados exitosamente usando Docker Compose.
 docker-compose up -d --build
 ```
 
+![alt text](image-1.png)
+
 ### Servicios
 Los siguientes contenedores están integrados en la orquestación:
 - **Backend:** API FastAPI y procesamiento de IA en `backend`.
